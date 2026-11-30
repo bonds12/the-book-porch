@@ -740,6 +740,19 @@
         </div>
       </div>
 
+      <!-- 3D porch shelves — first thing under the hero -->
+      <section id="porch-top" style="padding-top: 6px; padding-bottom: 10px;" aria-label="Browse the porch in 3D">
+        <div class="wrap">
+          <div class="porch3d" id="porch3d" aria-label="The Book Porch in 3D — every book standing on the porch shelves. Tap a book to open it.">
+            <div class="porch-hint" id="porchHint">The porch in 3D — drag to look along the shelves, tap a book to open it and pick your format.</div>
+            <div class="porch-nav" id="porchNav" hidden>
+              <button type="button" id="porchUp" aria-label="Look at the shelves above">▲</button>
+              <button type="button" id="porchDown" aria-label="Look at the shelves below">▼</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Get the app -->
       <section id="app" style="padding-top: 4px; padding-bottom: 8px;" aria-label="Get The Book Porch app">
         <div class="wrap">
@@ -842,13 +855,6 @@
                   <option value="price-desc">Sort: Price, high to low</option>
                 </select>
               </div>
-            </div>
-          </div>
-          <div class="porch3d" id="porch3d" aria-label="The Book Porch in 3D — every book standing on the porch shelves. Tap a book to open it.">
-            <div class="porch-hint" id="porchHint">The porch in 3D — drag to look along the shelves, tap a book to open it and pick your format.</div>
-            <div class="porch-nav" id="porchNav" hidden>
-              <button type="button" id="porchUp" aria-label="Look at the shelves above">▲</button>
-              <button type="button" id="porchDown" aria-label="Look at the shelves below">▼</button>
             </div>
           </div>
           <p class="result-count" id="resultCount" role="status"></p>
