@@ -174,6 +174,52 @@
       .spotlight .also { margin-top: 16px; font-size: 0.94rem; }
       .spotlight .also a { color: var(--gold); font-weight: 800; }
 
+      /* ---------- Hero search (prominent, under hero) ---------- */
+      .hero-search-section { padding: 8px 0 18px; }
+      .hero-search-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 20px 22px 18px;
+      }
+      .hero-search-label {
+        display: block; font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.35rem; font-weight: 700; line-height: 1.2; margin: 0 0 4px; color: var(--ink);
+      }
+      .hero-search-hint { margin: 0 0 14px; color: var(--ink-soft); font-size: 0.96rem; }
+      .hero-search-field {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--bg); border: 2px solid var(--green); border-radius: 999px;
+        padding: 5px 5px 5px 16px; min-height: 58px;
+      }
+      .hero-search-field:focus-within { border-color: var(--terra); box-shadow: 0 0 0 4px color-mix(in srgb, var(--terra) 22%, transparent); }
+      .hero-search-field svg { flex: none; color: var(--ink-soft); }
+      .hero-search-field input {
+        flex: 1 1 auto; min-width: 0; border: none; background: transparent; color: var(--ink);
+        font: inherit; font-size: 1.06rem; padding: 10px 2px; outline: none; -webkit-appearance: none; appearance: none;
+      }
+      .hero-search-field input::placeholder { color: var(--ink-soft); opacity: 0.9; }
+      .hero-search-clear {
+        flex: none; font: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+        background: var(--green-deep); color: var(--green-ink); border: none; border-radius: 999px;
+        padding: 10px 16px; min-height: 44px;
+      }
+      .hero-search-clear:hover { opacity: 0.92; }
+      .hero-search-status { margin: 12px 2px 0; font-weight: 800; font-size: 0.96rem; color: var(--green); min-height: 1.4em; }
+      @media (prefers-color-scheme: dark) { .hero-search-status { color: var(--green-ink); } }
+      .hero-search-status:empty { min-height: 0; margin-top: 0; }
+      .hero-no-results {
+        margin-top: 12px; background: var(--bg); border: 1.5px dashed var(--line);
+        border-radius: 14px; padding: 16px 18px; text-align: center;
+      }
+      .hero-no-results p { margin: 0 0 12px; font-weight: 700; color: var(--ink); }
+      .hero-search-jump { margin: 10px 2px 0; font-size: 0.94rem; font-weight: 800; }
+      .hero-search-jump a { color: var(--terra-deep); }
+      #shelf.search-active { box-shadow: inset 0 4px 0 var(--terra); }
+      @media (max-width: 900px) {
+        .hero-search-card { padding: 18px 16px 16px; border-radius: 18px; }
+        .hero-search-field { min-height: 56px; }
+        .hero-search-field input { font-size: 1rem; min-height: 48px; }
+      }
+
       /* ---------- Shelf tools ---------- */
       .shelf-tools { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
       .tools-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
@@ -740,6 +786,27 @@
         </div>
       </div>
 
+      <!-- Prominent search — directly under the hero, above the 3D shelves -->
+      <section class="hero-search-section" aria-label="Search the Book Porch">
+        <div class="wrap">
+          <div class="hero-search-card">
+            <label class="hero-search-label" for="heroSearch">Find a book on the porch</label>
+            <p class="hero-search-hint">Search by title, author, or series — the shelf below filters as you type.</p>
+            <div class="hero-search-field">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+              <input type="search" id="heroSearch" placeholder="Search books, authors, series…" aria-label="Search books, authors, series" autocomplete="off" />
+              <button type="button" class="hero-search-clear" id="heroSearchClear" hidden>Clear</button>
+            </div>
+            <p class="hero-search-status" id="heroSearchStatus" role="status" aria-live="polite"></p>
+            <div class="hero-no-results" id="heroNoResults" hidden>
+              <p>No books match that search — try a title or author</p>
+              <button type="button" class="btn btn-ghost btn-small" id="heroNoResultsClear">Clear search</button>
+            </div>
+            <p class="hero-search-jump" id="heroSearchJump" hidden><a href="#shelf">See matching books on the shelf ↓</a></p>
+          </div>
+        </div>
+      </section>
+
       <!-- 3D porch shelves — first thing under the hero -->
       <section id="porch-top" style="padding-top: 6px; padding-bottom: 10px;" aria-label="Browse the porch in 3D">
         <div class="wrap">
@@ -862,6 +929,7 @@
           <div class="empty-shelf" id="emptyShelf" hidden>
             <h3 id="emptyTitle">Nothing on this part of the shelf</h3>
             <p id="emptyText">Try another search, author, or category — or browse all books.</p>
+            <button type="button" class="btn btn-ghost btn-small" id="emptyClearSearch" hidden style="margin-top:14px;">Clear search</button>
           </div>
         </div>
       </section>
@@ -2628,6 +2696,7 @@
             activeAuthor = "all";
             wishOnly = false;
             if (searchEl) searchEl.value = "";
+            if (typeof heroSearchEl !== "undefined" && heroSearchEl) heroSearchEl.value = "";
             document.querySelectorAll("#catChips .chip").forEach(function (c) {
               c.setAttribute("aria-pressed", c.getAttribute("data-cat") === "all" ? "true" : "false");
             });
@@ -2799,11 +2868,35 @@
         var activeCat = "all";
         var activeAuthor = "all";
         var searchEl = document.getElementById("shelfSearch");
+        var heroSearchEl = document.getElementById("heroSearch");
+        var heroSearchStatus = document.getElementById("heroSearchStatus");
+        var heroNoResults = document.getElementById("heroNoResults");
+        var heroSearchClear = document.getElementById("heroSearchClear");
+        var heroSearchJump = document.getElementById("heroSearchJump");
         var sortEl = document.getElementById("shelfSort");
         var grid = document.getElementById("bookGrid");
         var emptyShelf = document.getElementById("emptyShelf");
         var resultCount = document.getElementById("resultCount");
+        var porchWorks = null;
+        var porchSections = null;
 
+        function seriesNameFor(W) {
+          var names = [];
+          if (typeof SHELF_SECTIONS !== "undefined" && SHELF_SECTIONS) {
+            SHELF_SECTIONS.forEach(function (sec) {
+              if (sec.works && sec.works.indexOf(W.work) !== -1) names.push(sec.name);
+            });
+          }
+          (W.entryIds || [W.id]).forEach(function (id) {
+            var b = (typeof SERIES_BADGES !== "undefined" && SERIES_BADGES) ? SERIES_BADGES[id] : null;
+            if (b) { if (b.name) names.push(b.name); if (b.label) names.push(b.label); }
+          });
+          /* Rooted works also answer to their section name even before
+             SHELF_SECTIONS is evaluated on the first highlight check. */
+          if (/^rooted/.test(W.work || "")) names.push("Rooted");
+          if (W.work === "houseofharris") names.push("The House of Harris House of Harris Harris");
+          return names.join(" ");
+        }
         function workMatches(W) {
           if (wishOnly && !W.entryIds.some(function (id) { return inWishlist(id); })) return false;
           if (activeCat === "Audiobooks") { if (!W.hasAudio) return false; }
@@ -2811,11 +2904,40 @@
           if (activeAuthor !== "all" && W.author !== activeAuthor) return false;
           var q = searchEl.value.trim().toLowerCase();
           if (q) {
-            var hay = (W.title + " " + W.subtitle + " " + W.author + " " + W.category + " " +
+            var hay = (W.title + " " + (W.subtitle || "") + " " + W.author + " " + W.category + " " +
+              seriesNameFor(W) + " " +
               W.formats.map(function (f) { return f.name; }).join(" ") + " " + W.keywords).toLowerCase();
-            if (hay.indexOf(q) === -1) return false;
+            var tokens = q.split(/\s+/).filter(Boolean);
+            var ok = tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+            if (!ok) return false;
           }
           return true;
+        }
+        function updateHeroSearchUI(visibleCount) {
+          var q = searchEl.value.trim();
+          var hasQ = q.length > 0;
+          if (heroSearchClear) heroSearchClear.hidden = !hasQ;
+          if (heroSearchJump) heroSearchJump.hidden = !(hasQ && visibleCount > 0);
+          if (!hasQ) {
+            if (heroSearchStatus) heroSearchStatus.textContent = "";
+            if (heroNoResults) heroNoResults.hidden = true;
+          } else if (visibleCount === 0) {
+            if (heroSearchStatus) heroSearchStatus.textContent = "No books match";
+            if (heroNoResults) heroNoResults.hidden = false;
+          } else {
+            if (heroSearchStatus) heroSearchStatus.textContent = visibleCount + (visibleCount === 1 ? " book matches" : " books match");
+            if (heroNoResults) heroNoResults.hidden = true;
+          }
+          var shelfEl = document.getElementById("shelf");
+          if (shelfEl) shelfEl.classList.toggle("search-active", hasQ);
+          var emptyClear = document.getElementById("emptyClearSearch");
+          if (emptyClear) emptyClear.hidden = !(hasQ && visibleCount === 0);
+        }
+        function clearSearch(focusEl) {
+          searchEl.value = "";
+          if (heroSearchEl) heroSearchEl.value = "";
+          renderShelf();
+          if (focusEl && focusEl.focus) focusEl.focus();
         }
         function sortWorks(list) {
           var v = sortEl.value;
@@ -2880,6 +3002,10 @@
           return !wishOnly && activeCat === "all" && activeAuthor === "all" &&
             searchEl.value.trim() === "" && (v === "featured" || v === "newest");
         }
+        function isGroupedView() {
+          var v = sortEl.value;
+          return !wishOnly && (v === "featured" || v === "newest");
+        }
         var lastShelfWorks = [];
         var lastShelfSections = null;
         function renderShelf() {
@@ -2887,7 +3013,7 @@
           var html = "";
           var order = [];
           var sections3d = null;
-          if (isDefaultView()) {
+          if (isGroupedView()) {
             var visibleByWork = {};
             visible.forEach(function (W) { visibleByWork[W.work] = W; });
             var placed = {};
@@ -2916,17 +3042,38 @@
           grid.innerHTML = html;
           lastShelfWorks = order;
           lastShelfSections = sections3d;
+          /* The 3D porch is a showcase of the full catalog: capture its
+             layout only in the true default view, so searching or filtering
+             the grid below never shrinks or rearranges the 3D shelves. */
+          var inDefault = isDefaultView();
+          if (inDefault) {
+            porchWorks = order.slice();
+            porchSections = sections3d ? sections3d.map(function (s) { return { name: s.name, start: s.start }; }) : null;
+          }
           emptyShelf.hidden = visible.length !== 0;
+          var hasQuery = searchEl.value.trim().length > 0;
           if (visible.length === 0 && wishOnly) {
             document.getElementById("emptyTitle").textContent = "Your wishlist is empty";
             document.getElementById("emptyText").textContent = "Tap the heart on any book to keep it here for later — it stays saved in this browser.";
+          } else if (visible.length === 0 && hasQuery) {
+            document.getElementById("emptyTitle").textContent = "No books match that search";
+            document.getElementById("emptyText").textContent = "No books match that search — try a title or author";
           } else if (visible.length === 0) {
             document.getElementById("emptyTitle").textContent = "Nothing on this part of the shelf";
             document.getElementById("emptyText").textContent = "Try another search, author, or category — or browse all books.";
           }
-          resultCount.textContent = "Showing " + visible.length + " of " + WORKS.length + " books" + (wishOnly ? " · wishlist only" : "");
+          /* Result count for the hero search ("3 books match") plus the
+             shelf count, whose total always counts the full catalog. */
+          if (hasQuery && visible.length > 0) {
+            resultCount.textContent = visible.length + (visible.length === 1 ? " book matches" : " books match") + " · Showing " + visible.length + " of " + WORKS.length + " books" + (wishOnly ? " · wishlist only" : "");
+          } else if (hasQuery && visible.length === 0) {
+            resultCount.textContent = "No books match that search — try a title or author";
+          } else {
+            resultCount.textContent = "Showing " + visible.length + " of " + WORKS.length + " books" + (wishOnly ? " · wishlist only" : "");
+          }
+          updateHeroSearchUI(visible.length);
           syncWishlistUI();
-          porch3DUpdate();
+          if (inDefault || !porchWorks) porch3DUpdate();
         }
         function wireChips(containerId, attr, setter) {
           var chips = document.querySelectorAll("#" + containerId + " .chip");
@@ -2941,7 +3088,50 @@
         }
         wireChips("catChips", "data-cat", function (v) { activeCat = v; });
         wireChips("authorChips", "data-author", function (v) { activeAuthor = v; });
-        searchEl.addEventListener("input", renderShelf);
+        searchEl.addEventListener("input", function () {
+          if (heroSearchEl && heroSearchEl.value !== searchEl.value) heroSearchEl.value = searchEl.value;
+          renderShelf();
+        });
+        searchEl.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") { ev.preventDefault(); clearSearch(searchEl); }
+        });
+        if (heroSearchEl) {
+          var heroScrollTimer = null;
+          heroSearchEl.addEventListener("input", function () {
+            if (searchEl.value !== heroSearchEl.value) searchEl.value = heroSearchEl.value;
+            renderShelf();
+            /* Visually focus the filtered grid: the shelf gets a highlight
+               bar and a jump link appears; after a short pause in typing,
+               gently scroll the shelf into view so results are seen. */
+            if (heroScrollTimer) clearTimeout(heroScrollTimer);
+            if (heroSearchEl.value.trim()) {
+              heroScrollTimer = setTimeout(function () {
+                if (!heroSearchEl.value.trim()) return;
+                if (document.activeElement !== heroSearchEl) return;
+                var shelfEl = document.getElementById("shelf");
+                if (shelfEl) {
+                  var rect = shelfEl.getBoundingClientRect();
+                  if (rect.top > window.innerHeight || rect.bottom < 0) {
+                    shelfEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }
+              }, 1100);
+            }
+          });
+          heroSearchEl.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape") { ev.preventDefault(); clearSearch(heroSearchEl); }
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              var shelfEl2 = document.getElementById("shelf");
+              if (shelfEl2) shelfEl2.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+        if (heroSearchClear) heroSearchClear.addEventListener("click", function () { clearSearch(heroSearchEl); });
+        var heroNoClear = document.getElementById("heroNoResultsClear");
+        if (heroNoClear) heroNoClear.addEventListener("click", function () { clearSearch(heroSearchEl); });
+        var emptyClearBtn = document.getElementById("emptyClearSearch");
+        if (emptyClearBtn) emptyClearBtn.addEventListener("click", function () { clearSearch(heroSearchEl || searchEl); });
         sortEl.addEventListener("change", renderShelf);
 
         function setAuthorFilter(name) {
@@ -3326,7 +3516,8 @@
         }
         function buildPorchShelves() {
           var P = porch; if (!P || P.failed) return;
-          var works = lastShelfWorks || [];
+          var works = porchWorks || lastShelfWorks || [];
+          var sectionsForPorch = porchSections || lastShelfSections;
           var w = P.box.clientWidth || 960;
           if (!P.perRow) P.perRow = w >= 880 ? 11 : w >= 600 ? 8 : 5;
           var perRow = P.perRow;
@@ -3403,8 +3594,8 @@
             P.group.add(m);
             P.books.push(m);
           });
-          if (lastShelfSections) {
-            lastShelfSections.forEach(function (s) {
+          if (sectionsForPorch) {
+            sectionsForPorch.forEach(function (s) {
               if (s.start >= works.length) return;
               var i = s.start;
               var col = i % perRow, row = Math.floor(i / perRow);
