@@ -1,0 +1,22 @@
+name: Publish v44
+on:
+  push:
+    paths:
+      - 'the-book-porch-2.html'
+      - '.github/workflows/publish-v44.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy storefront to index.html
+        run: |
+          cp the-book-porch-2.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "publish v44" || echo "No changes to commit"
+          git push
