@@ -776,7 +776,7 @@
             </div>
             <div class="hero-notes">
               <div><strong>Never out of stock</strong>Printed on demand, one copy at a time</div>
-              <div><strong>Shipped direct</strong>From the printer to your door, US-wide</div>
+              <div><strong>Shipped direct</strong>Mailed straight to your door, US-wide</div>
               <div><strong>Anyone can publish</strong>Memoirs, sermons, cookbooks &amp; more</div>
             </div>
           </div>
@@ -983,12 +983,12 @@
             <div class="step">
               <div class="step-num">2</div>
               <h3>Your copy is printed</h3>
-              <p>Your copy is printed and bound fresh — usually within a few business days — in a package carrying The Book Porch's name.</p>
+              <p>Your copy is printed and bound fresh to order — usually within a few business days — and arrives in a package carrying The Book Porch's name.</p>
             </div>
             <div class="step">
               <div class="step-num">3</div>
               <h3>It ships to your door</h3>
-              <p>The book is mailed straight to you. Printer to porch, simple as that — which is why a title here is never out of stock. Audiobooks skip the printer: we email your download link after checkout.</p>
+              <p>The book is mailed straight to you — which is why a title here is never out of stock. Audiobooks and eBooks skip the mail: we email your download link after checkout.</p>
             </div>
           </div>
         </div>
@@ -1008,7 +1008,7 @@
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">How long does a paperback take to arrive?<span class="chev" aria-hidden="true">▾</span></button>
-              <div class="faq-a" hidden><p>Books are printed to order, so expect roughly 5–10 business days from order to doorstep, depending on the printer and the carrier. <span id="faqWindow"></span></p></div>
+              <div class="faq-a" hidden><p>Books are printed to order, so expect roughly 5–10 business days from order to doorstep, depending on production and the carrier. <span id="faqWindow"></span></p></div>
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">Do you ship outside the US?<span class="chev" aria-hidden="true">▾</span></button>
@@ -1020,7 +1020,7 @@
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">Why do paperbacks cost $16.99, $17.99, or $19.99?<span class="chev" aria-hidden="true">▾</span></button>
-              <div class="faq-a" hidden><p>Every book is printed one at a time by our print partner — that's real paper, ink, binding, and postage, not a warehouse fire sale. The price covers printing, secure checkout fees, and shipping, so the author earns their share on every copy.</p></div>
+              <div class="faq-a" hidden><p>Every book is printed one at a time, just for its reader — that's real paper, ink, binding, and postage, not a warehouse fire sale. The price covers printing, secure checkout fees, and shipping, so the author earns their share on every copy.</p></div>
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">What if my book arrives damaged or wrong?<span class="chev" aria-hidden="true">▾</span></button>
@@ -1032,7 +1032,7 @@
             </div>
             <div class="faq-item">
               <button type="button" class="faq-q" aria-expanded="false">How do I sell my book on The Book Porch?<span class="chev" aria-hidden="true">▾</span></button>
-              <div class="faq-a" hidden><p>Use the <a href="#sell">Sell Your Book form</a> below. There are no listing fees — you earn 70% of the profit on every copy sold, paid monthly. You keep full rights to your book, and you propose the price; we confirm it works with print costs before it goes live. Our on-demand print partner prints each copy when a reader orders it — no inventory, no warehouse, no minimum orders.</p></div>
+              <div class="faq-a" hidden><p>Use the <a href="#sell">Sell Your Book form</a> below. There are no listing fees — you earn 70% of the profit on every copy sold, paid monthly. You keep full rights to your book, and you propose the price; we confirm it works with print costs before it goes live. Each copy is printed on demand when a reader orders it — no inventory, no warehouse, no minimum orders.</p></div>
             </div>
           </div>
         </div>
@@ -1120,7 +1120,7 @@
           You wrote it — we print it and ship it.
         </div>
         <div>
-          Printed &amp; shipped on demand · Secure checkout<br />
+          Printed &amp; shipped on demand · Secure checkout by Stripe<br />
           Questions? Write to us at <a href="mailto:bonds952003@gmail.com">bonds952003@gmail.com</a><br />
           <a href="#app">Get The Book Porch app for your phone</a><br />
           <a href="https://www.youtube.com/@thebookporch" target="_blank" rel="noopener noreferrer">Follow us on YouTube</a>
@@ -2710,9 +2710,9 @@
            so each book stands on the shelf exactly once, with every format
            it comes in — Paperback / eBook / Audiobook for books, Paperback /
            Digital / Audio for comics — as choices inside its one card.
-           Every price and checkout link in a work's formats comes straight
+           Every price and Stripe link in a work's formats comes straight
            from its listing data; nothing is added, dropped, or repriced.
-           A book whose paperback is held at the printer shows that format
+           A book whose paperback is held in production shows that format
            as coming soon instead of a buy button. */
         function cleanTitle(t) {
           return String(t || "").replace(/\s*\((?:Audiobook|eBook)\)\s*$/, "");
@@ -2753,7 +2753,7 @@
           } else if (sub.paperback && sub.paperback.buy) {
             formats.push({ key: "paperback", name: "Paperback", meta: sub.paperback.meta, price: sub.paperback.price, buy: sub.paperback.buy, delivery: "print" });
           } else if (sub.paperback) {
-            /* Paperback priced but still at the printer: coming soon,
+            /* Paperback priced but still in production: coming soon,
                carrying its price, with no buy button. */
             formats.push({ key: "paperback", name: "Paperback", meta: sub.paperback.meta || "", price: sub.paperback.price, buy: null, soon: true });
           } else {
@@ -2976,7 +2976,7 @@
         /* ---------- Format options inside the one card ----------
            Every format a book comes in, listed in its card with its own
            price and its own buy button. A format that isn't ready yet
-           (a paperback held at the printer, an audio comic still being
+           (a paperback held in production, an audio comic still being
            recorded) shows as coming soon — greyed, with no buy button and
            never a dead link. */
         function formatRowHTML(f, inDialog) {
